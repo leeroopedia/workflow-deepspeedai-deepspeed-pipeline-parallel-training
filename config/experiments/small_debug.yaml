@@ -1,0 +1,42 @@
+# Small configuration for quick debugging on 2 GPUs.
+
+model:
+  hidden_size: 256
+  num_layers: 8
+  vocab_size: 1000
+  num_attention_heads: 8
+  dropout: 0.0
+
+data:
+  seq_length: 128
+  num_train_samples: 512
+  num_eval_samples: 64
+
+pipeline:
+  num_stages: 2
+  partition_method: "parameters"
+  activation_checkpoint_interval: 0
+
+training:
+  num_steps: 50
+  log_interval: 5
+  eval_interval: 25
+  checkpoint_interval: 50
+  checkpoint_dir: "checkpoints"
+
+deepspeed:
+  train_batch_size: 8
+  train_micro_batch_size_per_gpu: 1
+  gradient_accumulation_steps: 4
+  steps_per_print: 5
+  optimizer:
+    type: "Adam"
+    params:
+      lr: 0.001
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 0.0
+  fp16:
+    enabled: false
+  zero_optimization:
+    stage: 0

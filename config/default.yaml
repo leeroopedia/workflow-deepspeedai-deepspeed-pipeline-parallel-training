@@ -1,0 +1,58 @@
+# Pipeline Parallel Training - Default Configuration
+# Adjust these values for your hardware and model size.
+
+# --- Model ---
+model:
+  hidden_size: 1024
+  num_layers: 16
+  vocab_size: 32000
+  num_attention_heads: 16
+  dropout: 0.1
+
+# --- Data ---
+data:
+  seq_length: 512
+  num_train_samples: 10000
+  num_eval_samples: 1000
+
+# --- Pipeline ---
+pipeline:
+  num_stages: 4                       # Number of GPUs used for pipeline parallelism
+  partition_method: "parameters"      # "parameters", "uniform", or "type:ClassName"
+  activation_checkpoint_interval: 1   # Checkpoint every N layers (0 to disable)
+
+# --- Training ---
+training:
+  num_steps: 1000
+  log_interval: 10
+  eval_interval: 200
+  checkpoint_interval: 500
+  checkpoint_dir: "checkpoints"
+
+# --- DeepSpeed ---
+deepspeed:
+  train_batch_size: 32
+  train_micro_batch_size_per_gpu: 1
+  gradient_accumulation_steps: 8
+  steps_per_print: 10
+  optimizer:
+    type: "Adam"
+    params:
+      lr: 0.0001
+      betas: [0.9, 0.999]
+      eps: 1.0e-8
+      weight_decay: 1.0e-2
+  scheduler:
+    type: "WarmupDecayLR"
+    params:
+      warmup_min_lr: 0.0
+      warmup_max_lr: 0.0001
+      warmup_num_steps: 100
+      total_num_steps: 1000
+  fp16:
+    enabled: true
+    loss_scale: 0
+    initial_scale_power: 16
+    loss_scale_window: 1000
+  zero_optimization:
+    stage: 0    # ZeRO Stage 0 or 1 only with pipeline parallelism
